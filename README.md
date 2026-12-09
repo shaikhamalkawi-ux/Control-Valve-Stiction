@@ -4,6 +4,8 @@ One HTML file for comparing nine methods on an ordered valve-command and stem-po
 
 ## Open and use
 
+Open the [published application](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/) directly, or use the standalone file below. See [R3 browser verification](R3_BROWSER_QA.md) for the checks completed and the local-file testing limit.
+
 1. Download [`index.html`](index.html) using GitHub's **Download raw file** button. Keep the `.html` extension and open the file in a current Chrome or Edge browser.
 2. Click **Try the example**. The app loads the generated example and compares all nine models.
 3. For your own measurements, click **Download Excel template**, fill the first sheet, save it as `.xlsx`, and choose that file in the app. Then click **Compare all 9 models**.
