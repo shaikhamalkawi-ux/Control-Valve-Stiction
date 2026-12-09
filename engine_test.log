@@ -1,0 +1,7 @@
+test_invalid_input (test_browser_engine.TestBrowserEngine.test_invalid_input) ... ok
+test_same_split_metrics (test_browser_engine.TestBrowserEngine.test_same_split_metrics) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.850s
+
+OK

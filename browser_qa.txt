@@ -1,0 +1,10 @@
+demo 9/9 models evaluated. 201 samples; 141 training, 60 held out.
+gap 9/9 models evaluated. 201 samples; 141 training, 60 held out.
+metrics download valve_lab_metrics.csv
+predictions download valve_lab_heldout_predictions.csv
+report download valve_lab_report.txt
+xlsx Loaded: 56H7_R2_browser_fixture.xlsx (user-supplied; fault not independently verified) · 201 samples · OP range 40.000 · MV range 38.000
+xlsx-run 9/9 models evaluated. 201 samples; 141 training, 60 held out.
+invalid rejected Choose 60–1,000 consecutive paired samples.
+paste Loaded: Pasted data (user-supplied; fault not independently verified) · 201 samples · OP range 40.000 · MV range 38.000
+mobile overflow False

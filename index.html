@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valve Stiction Reconstruction Lab</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fa;--ink:#182d3b;--muted:#526674;--line:#dbe4eb;--accent:#176d78;--navy:#18364b;--light:#edf5f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Arial,sans-serif}header{background:var(--navy);color:white;padding:26px max(18px,calc((100vw - 1080px)/2));}header p{max-width:750px;color:#d4e5ed;margin:7px 0 0}header h1{font-size:clamp(23px,4vw,35px);margin:0;line-height:1.2}main{max-width:1080px;margin:24px auto;padding:0 18px 40px}section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p{margin:7px 0 12px}.subtle,small{color:var(--muted)}.step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}.buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}.field{min-width:0}label{display:block;font-weight:600;margin:0 0 5px}input,select,textarea,button{font:inherit}input,select,textarea{max-width:100%;border:1px solid #9fb1bc;border-radius:6px;padding:10px;background:white;color:var(--ink)}input[type=number],select,textarea{width:100%}input[type=file]{width:100%;max-width:100%}textarea{resize:vertical;min-height:85px}button{border:1px solid var(--navy);border-radius:6px;background:white;color:var(--navy);padding:10px 15px;font-weight:600;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e6a83c;outline-offset:2px}.summary{border-top:3px solid var(--accent);background:#fff}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:10px 0}.kpi{border-bottom:1px solid var(--line);padding:12px 0}.kpi strong{font-size:23px;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi small{display:block}.status{min-height:27px;color:var(--muted);margin:10px 0 0}.error{color:#a52622}.note{border-left:3px solid #b17b36;padding:5px 12px;background:#fdf8ef;color:#6f522b}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:640px}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}tbody tr:first-child{background:#f0f7f6}svg{width:100%;height:auto;display:block}.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px;margin-top:12px}.plot{border:1px solid var(--line);border-radius:8px;padding:8px}details{margin:12px 0}summary{cursor:pointer;color:var(--navy);font-weight:600}a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:24px}#preview{font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:500px){section{padding:14px}header{padding:22px 18px}main{margin:12px auto;padding:0 10px 24px}button{padding:10px 12px}}@media print{header{background:white;color:var(--ink)}header p{color:var(--muted)}#inputs,#settings,#downloads,footer{display:none!important}body,main{background:white}section{break-inside:avoid}}
+</style></head>
+<body><header><h1>Valve Stiction Reconstruction Lab</h1><p>Compare fuzzy and conventional models on a known valve-demand and valve-position trajectory. No installation required. Your imported data stays in this browser.</p></header>
+<main>
+<section id="inputs"><div class="step">Step 1 · Data</div><h2>Start with an example or your own measurements</h2>
+<div class="buttons"><button id="demo" class="primary">Load synthetic example</button><button id="template">Download CSV template</button><button id="example">Download synthetic CSV</button></div>
+<details id="custom"><summary>Import your own data (CSV, Excel .xlsx, or paste)</summary>
+<p class="subtle">Three numeric columns: <b>Time</b> (strictly increasing), <b>OP</b> (controller demand), <b>MV</b> (independently measured stem position). Keep both signals synchronized. Use 60–1,000 consecutive samples. For .xlsx, use a plain table with headers in the first row of the first sheet. Save older .xls files as CSV.</p>
+<label for="file">Select a data file</label><input id="file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+<label for="paste">Or paste three columns copied from Excel</label><textarea id="paste" placeholder="Time&#9;OP&#9;MV"></textarea><button id="usepaste">Use pasted data</button>
+</details>
+<details><summary>Change simulation settings (optional)</summary><div class="grid">
+<div class="field"><label for="sev">Stiction S (% span)</label><input id="sev" type="number" value="3" min=".1" step=".1"></div>
+<div class="field"><label for="jump">Slip jump J (% span)</label><input id="jump" type="number" value="1" min="0" step=".1"></div>
+<div class="field"><label for="amp">Demand amplitude (% span)</label><input id="amp" type="number" value="20" min=".1" max="49.9" step=".1"></div>
+<div class="field"><label for="wave">Excitation</label><select id="wave"><option value="cosine">Cosine cycle</option><option value="triangle">Triangular cycle</option></select></div>
+</div><p><button id="generate">Generate new example</button></p><small>201 samples, 50 s, starts at the lower reversal; a simplified Choudhury-type numerical benchmark, not physical measurements.</small></details>
+<div id="preview" aria-live="polite"></div></section>
+<section id="settings"><div class="step">Step 2 · Validation</div><h2>Choose what you want to test</h2>
+<div class="grid"><div class="field"><label for="protocol">Held-out samples (30%)</label><select id="protocol"><option value="random">Random points — dense interpolation</option><option value="gap">Middle block — missing segment</option><option value="start">First block — extrapolation</option><option value="end">Last block — extrapolation</option></select></div>
+<div class="field"><label for="seed">Random seed (optional)</label><input id="seed" type="number" min="0" max="4294967295" step="1" value="20261003"></div></div>
+<p class="subtle" id="protocolhelp">Train on 70% of the ordered trajectory; evaluate only on the other 30%. Random points assess interpolation, not forecasting.</p>
+<button id="run" class="primary">Compare all 9 models</button><div id="status" class="status" role="status" aria-live="polite">Choose a dataset to begin.</div></section>
+<section id="results" class="summary" hidden><div class="step">Step 3 · Results</div><h2>What works best for this record?</h2>
+<div class="kpis" id="kpis"></div><p id="interpretation"></p><div id="warnings"></div>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Combined NRMSE ↓</th><th>OP NRMSE ↓</th><th>MV NRMSE ↓</th><th>MV RMSE (input unit) ↓</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="subtle"><small>Sorted by combined held-out NRMSE. Lower is better; the best MV model may differ. Training-only ranges normalize both channels. This is a single declared split, not the ten-split paper average.</small></p>
+<label for="model">Inspect model</label><select id="model"></select>
+<div class="plots"><div class="plot"><h3>Demand–position trajectory</h3><svg id="loop" viewBox="0 0 460 300" role="img" aria-label="Observed trajectory and held-out reconstructed pairs"></svg></div><div class="plot"><h3>Valve position over time</h3><svg id="times" viewBox="0 0 460 300" role="img" aria-label="Measured or simulated valve positions and held-out reconstructions"></svg></div></div>
+<p><small>Blue: observed samples; orange dots: held-out estimates. Predicted points are not connected across missing regions.</small></p>
+<div id="downloads" class="buttons"><button id="metrics">Download results CSV</button><button id="predictions">Download estimates CSV</button><button id="report">Download text report</button><button id="print">Print / save PDF</button></div>
+</section>
+<section><h2>Use and interpretation</h2><p>This tool estimates two coordinates from their known sample index. It is for retrospective comparison of observed or simulated trajectories, not online valve-position prediction, stiction diagnosis, safety assessment, or control tuning. A physical-stiction claim requires independent evidence of friction/sticking and appropriately measured signals. For irregular timestamps, the coordinate remains sample index, not normalized time.</p><details><summary>Technical details and reproducibility</summary><p>Four Gaussian Takagi–Sugeno models (FCM6, SC9, SC16, ANFIS9); linear, not-a-knot cubic spline, PCHIP, degree-five polynomial and seven-interior-knot cubic regression spline. The browser uses a documented deterministic JavaScript split generator and native numerical optimization. ANFIS uses a 90-iteration Nelder–Mead budget; fuzzy consequent ridge is 10⁻⁸. The independent Python reference uses NumPy/SciPy and its own declared split registry. Ill-conditioned fits, especially extrapolation, can differ numerically across engines. Report a rank-deficient fit as HOLD rather than replacing it with another method. See the repository's verification files.</p></details></section>
+<footer>Research demonstration v1.0 · Choudhury et al., <a href="https://doi.org/10.1016/j.conengprac.2004.05.005">Modelling valve stiction (2005)</a>. <a href="https://github.com/shaikhamalkawi-ux/Control-Valve-Stiction">Source code and instructions</a>.</footer>
+</main>
+<script id="engine">
+
+'use strict';
+const ValveLab=(()=>{
+const names=['FCM6','SC9','SC16','ANFIS9','Linear','CubicSpline','PCHIP','Poly5','CubicRegressionSpline'];
+const labels={FCM6:'FCM–TS (6 rules)',SC9:'SC–TS (9 rules)',SC16:'SC–TS (16 rules)',ANFIS9:'ANFIS–TS (9 rules)',Linear:'Linear interpolation',CubicSpline:'Cubic spline',PCHIP:'PCHIP',Poly5:'Polynomial (degree 5)',CubicRegressionSpline:'Cubic regression spline'};
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,range=a=>Math.max(...a)-Math.min(...a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lin=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+function parse(text){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+  if(!lines.length)throw Error('No data found.');
+  const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
+  function fields(s){let a=[],v='',quoted=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===sep&&!quoted){a.push(v.trim());v=''}else v+=c}if(quoted)throw Error('Unclosed quoted field.');a.push(v.trim());return a}
+  let h=fields(lines[0]).map(x=>x.toLowerCase().replace(/[^\w]/g,''));
+  const lookup=opts=>h.findIndex(v=>opts.includes(v));
+  let idx=[lookup(['time','ts','t_s','time_s','seconds','timestamp']),lookup(['op','u','u_controller_pct','controller_output','controlleroutput','demand']),lookup(['mv','x','x_valve_pct','valve_position','valveposition','stemposition'])];
+  if(idx.some(i=>i<0)||new Set(idx).size!==3)throw Error('Use columns Time, OP, MV. Download the template or paste the three columns from Excel.');
+  const a=lines.slice(1).map((s,k)=>{const f=fields(s);return idx.map(i=>{if(!f[i]||!Number.isFinite(Number(f[i])))throw Error(`Invalid or missing numeric value in row ${k+2}.`);return Number(f[i])})});
+  validate(a);return a
+}
+function validate(a){
+ if(a.length<60||a.length>1000)throw Error('Choose 60–1,000 consecutive paired samples.');
+ if(a.some(r=>r.length!==3||r.some(v=>!Number.isFinite(v))))throw Error('All values must be finite numbers.');
+ if(a.some((r,i)=>i>0&&r[0]<=a[i-1][0]))throw Error('Time must be strictly increasing. Sort and remove duplicate timestamps.');
+ if(range(a.map(r=>r[1]))<=0||range(a.map(r=>r[2]))<=0)throw Error('Both OP and MV must vary.');
+}
+function synthetic(n=201,S=3,J=1,A=20,T=50,wave='cosine'){
+ if(!Number.isInteger(n)||n<60||n>1000||!Number.isFinite(S)||!Number.isFinite(J)||!Number.isFinite(A)||!Number.isFinite(T)||S<=0||J<0||J>S||A<=0||A>=50||T<=0||S>=2*A)throw Error('Use 0 ≤ J ≤ S < 2A, 0 < A < 50, T > 0, and 60–1,000 samples.');
+ let t=lin(0,T,n),u=t.map(v=>wave==='triangle'?50-A+2*A*(1-Math.abs(2*v/T-1)):50-A*Math.cos(2*Math.PI*v/T)),dt=T/(n-1);
+ let x=[u[0]+(S-J)/2],ref=u[0],vold=0,zero=0;
+ for(let k=1;k<n;k++){let v=(u[k]-u[k-1])/dt,s=Math.abs(v)<1e-12?0:Math.sign(v),o=Math.abs(vold)<1e-12?0:Math.sign(vold);zero=s===0?zero+1:0;
+ if(s!==0&&o!==0&&s!==o){ref=u[k-1];x.push(x[k-1])}
+ else if(zero>=2){ref=u[k];x.push(x[k-1])}
+ else if(s===0){x.push(x[k-1])}
+ else if(Math.abs(u[k]-ref)>S){x.push(clamp(u[k]-s*(S-J)/2,0,100))}
+ else x.push(x[k-1]);if(s!==0)vold=v}
+ return t.map((v,i)=>[v,u[i],x[i]])
+}
+function split(n,protocol,seed=20261003){
+ let all=Array.from({length:n},(_,i)=>i),k=Math.round(.7*n),size=n-k,te;
+ if(protocol==='random'){let a=all.slice();let s=seed>>>0;const rng=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};for(let i=n-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}te=a.slice(k).sort((a,b)=>a-b)}
+ else{let start=protocol==='start'?0:protocol==='end'?k:Math.floor((n-size)/2);te=all.slice(start,start+size)}
+ let set=new Set(te);return {tr:all.filter(i=>!set.has(i)),te}
+}
+function solve(A,B){
+ let n=A.length,m=B[0].length,C=A.map((r,i)=>r.slice().concat(B[i]));
+ for(let i=0;i<n;i++){let k=i;for(let j=i+1;j<n;j++)if(Math.abs(C[j][i])>Math.abs(C[k][i]))k=j;
+ if(!Number.isFinite(C[k][i])||Math.abs(C[k][i])<1e-14)throw Error('Rank-deficient numerical system.');
+ [C[i],C[k]]=[C[k],C[i]];let d=C[i][i];for(let j=i;j<n+m;j++)C[i][j]/=d;
+ for(let j=0;j<n;j++)if(j!==i){let c=C[j][i];if(c!==0)for(let h=i;h<n+m;h++)C[j][h]-=c*C[i][h]}}
+ return C.map(r=>r.slice(n))
+}
+function fit(A,Y,ridge=0){
+ let m=A[0].length,G=Array.from({length:m},()=>Array(m).fill(0)),B=Array.from({length:m},()=>[0,0]);
+ for(let i=0;i<A.length;i++){let r=A[i];for(let j=0;j<m;j++){B[j][0]+=r[j]*Y[i][0];B[j][1]+=r[j]*Y[i][1];for(let k=0;k<m;k++)G[j][k]+=r[j]*r[k]}}
+ for(let j=0;j<m;j++)G[j][j]+=ridge;return solve(G,B)
+}
+function mult(A,B){return A.map(r=>[sum(r.map((v,i)=>v*B[i][0])),sum(r.map((v,i)=>v*B[i][1]))])}
+function design(X,c,s){
+ return X.map(x=>{let log=c.map((v,i)=>-(((x-v)/s[i])**2));let max=Math.max(...log);let w=log.map(v=>Math.exp(v-max));let tot=sum(w);return w.flatMap(v=>[v*x/tot,v/tot])})
+}
+function centersFCM(X,n=6){let c=lin(X[0]+.05,X.at(-1)-.05,n);
+ for(let iter=0;iter<300;iter++){let num=Array(n).fill(0),den=Array(n).fill(0);for(let x of X){let q=c.map(v=>1/(Math.abs(x-v)+1e-12)**2);let s=sum(q);for(let j=0;j<n;j++){let w=(q[j]/s)**2;num[j]+=w*x;den[j]+=w}}let nc=num.map((v,j)=>v/den[j]).sort((a,b)=>a-b);let d=Math.max(...nc.map((v,j)=>Math.abs(v-c[j])));c=nc;if(d<1e-10)break}return c
+}
+function centersSC(X,Y,n,r){
+ let a=X.map((x,i)=>[x,...Y[i]]);for(let j=0;j<3;j++){let v=a.map(r=>r[j]),lo=Math.min(...v),s=range(v)||1;a.forEach(r=>r[j]=(r[j]-lo)/s)}
+ let D=a.map(v=>a.map(w=>sum(v.map((x,j)=>(x-w[j])**2)))),pot=D.map(row=>sum(row.map(d=>Math.exp(-4*d/r**2)))),c=[];
+ for(let k=0;k<n;k++){let i=pot.indexOf(Math.max(...pot)),p=pot[i];c.push(X[i]);pot=pot.map((v,j)=>Math.max(0,v-p*Math.exp(-4*D[i][j]/(1.25*r)**2)));pot[i]=0}
+ return c.sort((a,b)=>a-b)
+}
+function widths(c,f,m){let g=c.slice(1).map((v,i)=>v-c[i]);return c.map((_,i)=>Math.max(m,f*(i===0?g[0]:i===c.length-1?g.at(-1):(g[i-1]+g[i])/2)))}
+function nelder(fun,p0,iter=90){
+ let n=p0.length,s=[p0.slice()];for(let i=0;i<n;i++){let p=p0.slice();p[i]=p[i]===0?.00025:p[i]*1.05;s.push(p)}
+ let a=s.map(p=>({p,f:fun(p)})),mix=(x,y,k)=>x.map((v,i)=>v+k*(y[i]-v));
+ for(let it=1;it<iter;it++){a.sort((x,y)=>x.f-y.f);let best=a[0],last=a[n],cent=Array.from({length:n},(_,i)=>sum(a.slice(0,n).map(z=>z.p[i]))/n);
+ if(Math.max(...a.slice(1).flatMap(z=>z.p.map((v,i)=>Math.abs(v-best.p[i]))))<1e-8&&Math.max(...a.map(z=>Math.abs(z.f-best.f)))<1e-10)break;
+ let r=mix(cent,last.p,-1),fr=fun(r);
+ if(fr<best.f){let e=mix(cent,last.p,-2),fe=fun(e);a[n]=fe<fr?{p:e,f:fe}:{p:r,f:fr}}
+ else if(fr<a[n-1].f)a[n]={p:r,f:fr};
+ else{let out=fr<last.f,c=out?mix(cent,last.p,-.5):mix(cent,last.p,.5),fc=fun(c);
+ if(fc<(out?fr:last.f)||out&&fc===fr)a[n]={p:c,f:fc};else for(let j=1;j<=n;j++){let p=mix(best.p,a[j].p,.5);a[j]={p,f:fun(p)}}}
+ }a.sort((x,y)=>x.f-y.f);return a[0].p
+}
+function fuzzy(X,Y,Q,m){let c,s;if(m==='FCM6'){c=centersFCM(X);s=widths(c,.58,.05)}else{let [n,r,min]=m==='SC16'?[16,.31,.012]:[9,.42,.025];c=centersSC(X,Y,n,r);s=widths(c,1,min)}
+ if(m==='ANFIS9'){let n=c.length,p0=c.concat(s.map(Math.log));
+ let fn=p=>{let C=p.slice(0,n),S=p.slice(n).map(Math.exp);if(C.some(v=>v<0||v>1)||S.some(v=>v<.008||v>.35))return 1000+sum(p.map((v,i)=>(v-p0[i])**2));
+ try{let a=design(X,C,S),pred=mult(a,fit(a,Y,1e-8)),cc=C.slice().sort((a,b)=>a-b);return mean(pred.flatMap((v,i)=>v.map((w,j)=>(w-Y[i][j])**2)))+5*sum(cc.slice(1).map((v,i)=>Math.max(0,.008-v+cc[i])**2))+1e-6*mean(p.map((v,i)=>(v-p0[i])**2))}catch{return 1e6}};
+ let p=nelder(fn,p0),pairs=p.slice(0,n).map((v,i)=>[clamp(v,0,1),clamp(Math.exp(p[n+i]),.008,.35)]).sort((a,b)=>a[0]-b[0]);c=pairs.map(r=>r[0]);s=pairs.map(r=>r[1])}
+ return mult(design(Q,c,s),fit(design(X,c,s),Y,1e-8))
+}
+function interval(X,x){if(x<=X[0])return 0;if(x>=X.at(-1))return X.length-2;let l=0,r=X.length-1;while(r-l>1){let m=(l+r)>>1;if(X[m]<=x)l=m;else r=m}return l}
+function slopesPCHIP(X,y){let h=X.slice(1).map((v,i)=>v-X[i]),d=y.slice(1).map((v,i)=>(v-y[i])/h[i]),n=y.length,s=Array(n).fill(0);
+ let edge=(h0,h1,d0,d1)=>{let a=((2*h0+h1)*d0-h0*d1)/(h0+h1);if(Math.sign(a)!==Math.sign(d0))return 0;if(Math.sign(d0)!==Math.sign(d1)&&Math.abs(a)>3*Math.abs(d0))return 3*d0;return a};
+ s[0]=edge(h[0],h[1],d[0],d[1]);s[n-1]=edge(h.at(-1),h.at(-2),d.at(-1),d.at(-2));for(let i=1;i<n-1;i++)if(d[i-1]*d[i]>0){let a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];s[i]=(a+b)/(a/d[i-1]+b/d[i])}return s
+}
+function cubicSecond(X,y){let n=X.length,h=X.slice(1).map((v,i)=>v-X[i]),d=y.slice(1).map((v,i)=>(v-y[i])/h[i]),A=Array.from({length:n},()=>Array(n).fill(0)),B=Array.from({length:n},()=>[0]);
+ A[0][0]=-h[1];A[0][1]=h[0]+h[1];A[0][2]=-h[0];
+ A[n-1][n-3]=-h[n-2];A[n-1][n-2]=h[n-3]+h[n-2];A[n-1][n-1]=-h[n-3];
+ for(let i=1;i<n-1;i++){A[i][i-1]=h[i-1];A[i][i]=2*(h[i-1]+h[i]);A[i][i+1]=h[i];B[i][0]=6*(d[i]-d[i-1])}
+ return solve(A,B).map(r=>r[0])
+}
+function conventional(X,Y,Q,m){
+ if(m==='Poly5'){let f=x=>[1,x,x*x,x**3,x**4,x**5];return mult(Q.map(f),fit(X.map(f),Y))}
+ if(m==='CubicRegressionSpline'){let knots=lin(X[0],X.at(-1),9).slice(1,-1);
+ // A fixed-knot cubic regression spline with truncated-power basis, same spline space as the R1 B-spline fit.
+ let f=x=>[1,x,x*x,x**3,...knots.map(k=>Math.max(0,x-k)**3)];return mult(Q.map(f),fit(X.map(f),Y))}
+ let ys=[Y.map(r=>r[0]),Y.map(r=>r[1])],aux=ys.map(y=>m==='PCHIP'?slopesPCHIP(X,y):m==='CubicSpline'?cubicSecond(X,y):null);
+ return Q.map(q=>{let i=interval(X,q),h=X[i+1]-X[i],t=(q-X[i])/h,a=1-t,b=t;return ys.map((y,j)=>{let d=aux[j];if(m==='Linear')return a*y[i]+b*y[i+1];if(m==='PCHIP')return (2*t**3-3*t*t+1)*y[i]+(t**3-2*t*t+t)*h*d[i]+(-2*t**3+3*t*t)*y[i+1]+(t**3-t*t)*h*d[i+1];return a*y[i]+b*y[i+1]+((a**3-a)*d[i]+(b**3-b)*d[i+1])*h*h/6})})
+}
+function analyze(a,protocol='random',seed=20261003,custom=null){
+ validate(a);if(!['random','gap','start','end'].includes(protocol))throw Error('Unknown split.');if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw Error('Invalid seed.');
+ let n=a.length,{tr,te}=custom||split(n,protocol,seed);
+ if(tr.length<30||te.length<1||new Set([...tr,...te]).size!==n||tr.length+te.length!==n||[...tr,...te].some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('Invalid split registry.');
+ let y=a.map(r=>r.slice(1)),lo=[0,1].map(j=>Math.min(...tr.map(i=>y[i][j]))),span=[0,1].map(j=>range(tr.map(i=>y[i][j])));
+ if(span.some(v=>!Number.isFinite(v)||v<=1e-12))throw Error('Both training channels need a positive range. Choose a different window or split.');
+ let z=y.map(r=>r.map((v,j)=>(v-lo[j])/span[j])),xi=lin(0,1,n),X=tr.map(i=>xi[i]),Y=tr.map(i=>z[i]),Q=te.map(i=>xi[i]),rows=[],predictions=[];
+ for(let model of names){try{let pred=names.indexOf(model)<4?fuzzy(X,Y,Q,model):conventional(X,Y,Q,model);if(pred.flat().some(v=>!Number.isFinite(v)))throw Error('Non-finite reconstruction.');
+ let err=pred.map((r,i)=>r.map((v,j)=>v-z[te[i]][j])),u=Math.sqrt(mean(err.map(r=>r[0]**2))),x=Math.sqrt(mean(err.map(r=>r[1]**2))),rm=Math.sqrt((u*u+x*x)/2);
+ let max=Math.max(...err.map(r=>Math.abs(r[1]))),mae=mean(err.map(r=>Math.abs(r[1])));
+ rows.push({model,status:'OK',nrmse:rm,u_nrmse:u,x_nrmse:x,x_rmse_units:x*span[1],x_mae_units:mae*span[1],x_max_units:max*span[1]});
+ for(let j=0;j<te.length;j++){let i=te[j],ph=pred[j].map((v,k)=>v*span[k]+lo[k]);predictions.push({model,index:i,time:a[i][0],OP_actual:a[i][1],MV_actual:a[i][2],OP_pred:ph[0],MV_pred:ph[1]})}
+ }catch(e){rows.push({model,status:'HOLD: '+e.message})}}
+ return {n,protocol,seed,train:tr,test:te,metrics:rows,predictions,observed:a,trainingMin:lo,trainingRange:span,uniformTime:a.slice(2).every((r,i)=>Math.abs((r[0]-a[i+1][0])-(a[1][0]-a[0][0]))<=1e-7*Math.max(1,Math.abs(a[1][0]-a[0][0])))}
+}
+return {parse,synthetic,analyze,split,names,labels};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=ValveLab;
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let data=null,source='',result=null,runId=0,worker=null,locked=false;
+const csv=(rows)=>rows.map(r=>r.map(v=>String(v??'').replace(/"/g,'""')).map(v=>`"${v}"`).join(',')).join('\n')+'\n';
+function download(name,text,type='text/plain;charset=utf-8'){const url=URL.createObjectURL(new Blob([text],{type}));let a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function status(s,bad=false){$('status').textContent=s;$('status').className='status'+(bad?' error':'')}
+function reset(){if(worker){worker.terminate();worker=null}runId++;locked=false;result=null;$('results').hidden=true;$('run').disabled=!data}
+function setData(a,s){reset();data=a;source=s;$('preview').textContent=`Loaded: ${s} · ${a.length} samples · OP range ${(Math.max(...a.map(r=>r[1]))-Math.min(...a.map(r=>r[1]))).toPrecision(5)} · MV range ${(Math.max(...a.map(r=>r[2]))-Math.min(...a.map(r=>r[2]))).toPrecision(5)}`;$('run').disabled=false;status('Ready. Choose a validation mode and run the comparison.')}
+function fail(e){reset();data=null;$('preview').textContent='No valid dataset loaded.';$('run').disabled=true;status(e.message||String(e),true)}
+function sim(defaults=false){try{if(defaults){$('sev').value=3;$('jump').value=1;$('amp').value=20;$('wave').value='cosine'}let s=Number($('sev').value),j=Number($('jump').value),a=Number($('amp').value),wv=$('wave').value;setData(ValveLab.synthetic(201,s,j,a,50,wv),`Synthetic ${wv}, S=${s}, J=${j}, A=${a}`)}catch(e){fail(e)}}
+$('demo').onclick=()=>sim(true);$('generate').onclick=()=>sim();
+$('template').onclick=()=>download('valve_data_template.csv','Time,OP,MV\n','text/csv');
+$('example').onclick=()=>download('synthetic_valve_example.csv',csv([['Time','OP','MV'],...ValveLab.synthetic()]),'text/csv');
+$('usepaste').onclick=()=>{try{setData(ValveLab.parse($('paste').value),'Pasted data (user-supplied; fault not independently verified)')}catch(e){fail(e)}};
+// Minimal OOXML spreadsheet reader: only ordinary numeric cells and cached formula values.
+// No macros, external references, formula evaluation or transmission.
+async function readXlsx(file){
+ if(file.size>10_000_000)throw Error('Excel file is too large. Export a 60–1,000 row CSV window.');
+ let b=new Uint8Array(await file.arrayBuffer()),d=new DataView(b.buffer),e=b.length-22;
+ while(e>=Math.max(0,b.length-65557)&&d.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0||d.getUint32(e,true)!==0x06054b50)throw Error('Invalid .xlsx archive.');
+ let count=d.getUint16(e+10,true),pos=d.getUint32(e+16,true),entries=new Map(),decoder=new TextDecoder();
+ for(let i=0;i<count;i++){if(pos+46>b.length||d.getUint32(pos,true)!==0x02014b50)throw Error('Invalid Excel ZIP directory.');
+ let method=d.getUint16(pos+10,true),size=d.getUint32(pos+20,true),usize=d.getUint32(pos+24,true),nl=d.getUint16(pos+28,true),xl=d.getUint16(pos+30,true),cl=d.getUint16(pos+32,true),off=d.getUint32(pos+42,true),name=decoder.decode(b.slice(pos+46,pos+46+nl));entries.set(name,{method,size,usize,off});pos+=46+nl+xl+cl}
+ async function xml(name){let q=entries.get(name);if(!q)return null;if(q.usize>15_000_000)throw Error('Worksheet XML is too large. Export a small CSV window.');
+ if(q.off+30>b.length||d.getUint32(q.off,true)!==0x04034b50)throw Error('Invalid Excel ZIP entry.');
+ let start=q.off+30+d.getUint16(q.off+26,true)+d.getUint16(q.off+28,true),raw=b.slice(start,start+q.size),buf;
+ if(q.method===0)buf=raw;else if(q.method===8&&typeof DecompressionStream!=='undefined')buf=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else throw Error('Excel decompression is not supported in this browser. Save as CSV.');
+ if(buf.length!==q.usize)throw Error('Invalid worksheet size.');
+ let doc=new DOMParser().parseFromString(decoder.decode(buf),'application/xml');if(doc.querySelector('parsererror'))throw Error('Invalid worksheet XML.');return doc}
+ const tags=(el,t)=>Array.from(el.getElementsByTagNameNS('*',t)),val=(el,t)=>tags(el,t)[0]?.textContent??'';
+ let wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels');if(!wb||!rels)throw Error('Workbook structure missing.');
+ let sh=tags(wb,'sheet')[0],rid=sh?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh?.getAttribute('r:id'),rel=tags(rels,'Relationship').find(x=>x.getAttribute('Id')===rid);
+ let target=rel?.getAttribute('Target');if(!target||rel.getAttribute('TargetMode')==='External')throw Error('First worksheet not available.');
+ let path=target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'');
+ if(path.includes('..')||!path.startsWith('xl/'))throw Error('Unsupported worksheet path.');
+ let doc=await xml(path),ss=await xml('xl/sharedStrings.xml');if(!doc)throw Error('First worksheet not found.');
+ let strings=ss?tags(ss,'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+ let rows=[];for(let row of tags(doc,'row')){let a=[];for(let c of tags(row,'c')){let ref=c.getAttribute('r')??'',letters=ref.match(/^[A-Z]+/)?.[0];if(!letters)continue;let col=0;for(let ch of letters)col=26*col+ch.charCodeAt(0)-64;col--;if(col>1000)continue;let t=c.getAttribute('t'),v=t==='inlineStr'?tags(c,'t').map(el=>el.textContent).join(''):val(c,'v');if(t==='s')v=strings[Number(v)]??'';if(t==='e')v='';a[col]=v}if(a.some(v=>v!==undefined&&v!==''))rows.push(Array.from({length:a.length},(_,i)=>a[i]??''))}
+ return ValveLab.parse(csv(rows))
+}
+$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;try{if(file.size>10_000_000)throw Error('Choose a file under 10 MB.');let a=/\.xlsx$/i.test(file.name)?await readXlsx(file):ValveLab.parse(await file.text());setData(a,`${file.name} (user-supplied; fault not independently verified)`)}catch(e){fail(e)}};
+const help={random:'Train on 70% of the ordered trajectory; evaluate only on the other 30%. Random points assess interpolation, not forecasting.',gap:'Hide one middle segment. Training includes points before and after the gap; this is retrospective missing-segment reconstruction.',start:'Hide the first segment. This requires backward extrapolation and may be unstable.',end:'Hide the final segment. This is coordinate-based extrapolation, not a causal forecast.'};
+$('protocol').onchange=()=>{$('protocolhelp').textContent=help[$('protocol').value];$('seed').disabled=$('protocol').value!=='random';reset();if(data)status('Validation changed. Run again.')};$('seed').onchange=()=>{reset();if(data)status('Seed changed. Run again.')};
+$('run').onclick=()=>{if(!data||locked)return;let id=++runId;locked=true;$('run').disabled=true;$('results').hidden=true;status('Fitting 9 models locally. The page remains responsive.');let script=$('engine').textContent+'\nself.onmessage=({data:d})=>{try{postMessage({ok:true,result:ValveLab.analyze(d.a,d.p,d.s)})}catch(e){postMessage({ok:false,error:e.message})}}';let url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));try{worker=new Worker(url);URL.revokeObjectURL(url);worker.onmessage=e=>{if(id!==runId)return;worker.terminate();worker=null;locked=false;$('run').disabled=false;if(!e.data.ok){status(e.data.error,true);return}result=e.data.result;result.source=source;render()};worker.onerror=e=>{if(id!==runId)return;worker.terminate();worker=null;locked=false;$('run').disabled=false;status('Analysis could not run: '+e.message,true)};worker.postMessage({a:data,p:$('protocol').value,s:Number($('seed').value)})}catch(e){URL.revokeObjectURL(url);locked=false;$('run').disabled=false;status(e.message,true)}};
+const fmt=v=>Number.isFinite(v)?(Math.abs(v)>1e4||Math.abs(v)>0&&Math.abs(v)<1e-4?v.toExponential(3):v.toFixed(6)):'—';
+function cell(tr,v){let td=document.createElement('td');td.textContent=v;tr.appendChild(td)}
+function render(){let ok=result.metrics.filter(r=>r.status==='OK').sort((a,b)=>a.nrmse-b.nrmse),bad=result.metrics.filter(r=>r.status!=='OK'),mv=[...ok].sort((a,b)=>a.x_rmse_units-b.x_rmse_units);
+ $('kpis').replaceChildren();for(let [a,b,c] of [['Best combined error',ok.length?ValveLab.labels[ok[0].model]:'No valid fit',ok.length?fmt(ok[0].nrmse):''],['Best MV error',mv.length?ValveLab.labels[mv[0].model]:'No valid fit',mv.length?fmt(mv[0].x_rmse_units)+' input units':''],['Train / test',`${result.train.length} / ${result.test.length}`,`${result.n} total samples`]]){let div=document.createElement('div');div.className='kpi';for(let [tag,v] of [['small',a],['strong',b],['small',c]]){let el=document.createElement(tag);el.textContent=v;div.append(el)}$('kpis').append(div)}
+ $('interpretation').textContent=ok.length?`${ValveLab.labels[ok[0].model]} has the lowest combined error for this split. This is a comparison of known-coordinate reconstruction, not proof of industrial superiority or valve-fault detection.`:'No model returned a valid reconstruction. Check your data.';
+ $('warnings').replaceChildren();for(let t of [!result.uniformTime?'Irregular time intervals: the method uses normalized sample index, not normalized elapsed time.':null,result.protocol!=='random'?'Missing-segment or extrapolation errors can be very large. High errors are not suppressed or clipped.':null,bad.length?`${bad.length} method(s) on HOLD: see status in the table.`:null].filter(Boolean)){let p=document.createElement('p');p.className='note';p.textContent=t;$('warnings').append(p)}
+ $('rows').replaceChildren();for(let r of [...ok,...bad]){let tr=document.createElement('tr');[ValveLab.labels[r.model],fmt(r.nrmse),fmt(r.u_nrmse),fmt(r.x_nrmse),fmt(r.x_rmse_units),r.status].forEach(v=>cell(tr,v));$('rows').append(tr)}
+ $('model').replaceChildren();for(let r of ok){let o=document.createElement('option');o.value=r.model;o.textContent=ValveLab.labels[r.model];$('model').append(o)}
+ $('results').hidden=false;status(`${ok.length}/9 models evaluated. ${result.n} samples; ${result.train.length} training, ${result.test.length} held out.`);plot()
+}
+const escapeXml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function draw(el,obs,pr,xlabel,ylabel){
+ if(!obs.length||!pr.length){el.replaceChildren();return}let xs=obs.concat(pr).map(r=>r[0]),ys=obs.concat(pr).map(r=>r[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let dx=v=>64+369*(v-x0)/(x1-x0||1),dy=v=>248-208*(v-y0)/(y1-y0||1),str='';
+ for(let i=0;i<=4;i++){let x=64+369*i/4,y=248-208*i/4;str+=`<path d="M${x} 40V248 M64 ${y}H433" stroke="#e1e7ec" fill="none"/><text x="${x}" y="266" font-size="10" text-anchor="middle" fill="#526674">${escapeXml((x0+(x1-x0)*i/4).toPrecision(4))}</text><text x="59" y="${y+4}" font-size="10" text-anchor="end" fill="#526674">${escapeXml((y0+(y1-y0)*i/4).toPrecision(4))}</text>`}
+ str+=`<path d="M64 40V248H433" stroke="#778b99" fill="none"/><polyline points="${obs.map(r=>dx(r[0])+','+dy(r[1])).join(' ')}" fill="none" stroke="#176d78" stroke-width="2"/>`+pr.map(r=>`<circle cx="${dx(r[0])}" cy="${dy(r[1])}" r="2.6" fill="#c46726"/>`).join('')+`<text x="248" y="287" text-anchor="middle" font-size="12" fill="#243442">${escapeXml(xlabel)}</text><text x="14" y="148" transform="rotate(-90 14 148)" text-anchor="middle" font-size="12" fill="#243442">${escapeXml(ylabel)}</text>`;
+ el.innerHTML=str
+}
+function plot(){if(!result)return;let m=$('model').value,a=result.observed,p=result.predictions.filter(r=>r.model===m);draw($('loop'),a.map(r=>[r[1],r[2]]),p.map(r=>[r.OP_pred,r.MV_pred]),'OP (input unit)','MV (input unit)');draw($('times'),a.map(r=>[r[0],r[2]]),p.map(r=>[r.time,r.MV_pred]),'Time (input unit)','MV (input unit)')}
+$('model').onchange=plot;
+function objectCSV(rows){if(!rows.length)return '';let keys=[...new Set(rows.flatMap(Object.keys))];return csv([keys,...rows.map(r=>keys.map(k=>r[k]))])}
+$('metrics').onclick=()=>download('valve_lab_metrics.csv',objectCSV(result.metrics),'text/csv');
+$('predictions').onclick=()=>download('valve_lab_heldout_predictions.csv',objectCSV(result.predictions),'text/csv');
+$('report').onclick=()=>{let best=result.metrics.filter(r=>r.status==='OK').sort((a,b)=>a.nrmse-b.nrmse)[0];download('valve_lab_report.txt',`VALVE ST ICTION RECONSTRUCTION LAB — browser v1.0\nDataset: ${result.source}\nProtocol: ${result.protocol}\nSeed: ${result.seed}\nN: ${result.n}; train: ${result.train.length}; test: ${result.test.length}\nTraining indices (zero-based): ${result.train.join(',')}\nTest indices (zero-based): ${result.test.join(',')}\nTraining ranges OP, MV: ${result.trainingRange.join(',')}\nBest combined model: ${best?ValveLab.labels[best.model]:'none'}\n\n${objectCSV(result.metrics)}\nThis is offline known-coordinate reconstruction on one split, not a validated fault detector or causal predictor. Units are those of supplied data. Browser optimizer and split protocol are documented separately from the paper reference.\n`.replace('ST ICTION','STICTION'))};
+$('print').onclick=()=>window.print();
+sim(true);
+</script></body></html>
