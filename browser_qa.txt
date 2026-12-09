@@ -1,3 +1,5 @@
+Historical R2 / application v1.0 browser checks. These records describe the previous version. See R3_BROWSER_QA.md for the current UI checks.
+
 demo 9/9 models evaluated. 201 samples; 141 training, 60 held out.
 gap 9/9 models evaluated. 201 samples; 141 training, 60 held out.
 metrics download valve_lab_metrics.csv

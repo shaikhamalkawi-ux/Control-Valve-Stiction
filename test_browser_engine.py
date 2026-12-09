@@ -26,7 +26,7 @@ class TestBrowserEngine(unittest.TestCase):
                     pred=audit.fit_predict(q[tr],z[tr],q[te],m)
                 err=abs(row['nrmse']-audit.metrics(z[te],pred)['nrmse'])
                 # Fixed tolerances are acceptance thresholds for this implementation check only.
-                tol=1e-6 if protocol in ('random','gap') else 1e-3
+                tol=1e-6
                 self.assertLessEqual(err,tol,(protocol,m,err))
     def test_invalid_input(self):
         script='const a=require("./engine.js");let rejected=0;for(const x of ["Time,OP,MV\\n0,1,2", "OP,MV\\n1,2"]){try{a.parse(x)}catch{rejected++}}process.stdout.write(String(rejected));'

@@ -1,45 +1,73 @@
 # Valve Stiction Reconstruction Lab
 
-A browser-based, offline research demonstrator for comparing fuzzy and conventional **known-coordinate trajectory reconstruction** methods. It is not an online stem-position predictor, a validated stiction detector, a safety assessment, or a valve controller.
+One HTML file for comparing nine methods on an ordered valve-command and stem-position record. The interface offers English and Arabic. A numerical example and two Excel downloads are embedded in the HTML, so they do not require a server or internet connection.
 
-## Start in three steps
-1. Download [index.html](index.html) (use GitHub's download/raw-file button) and open it in a current desktop browser, or use GitHub Pages once enabled.
-2. Click **Compare all 9 models** for the built-in numerical example. Alternatively import a CSV, a plain `.xlsx` first-sheet table, or paste three numeric columns from Excel.
-3. Inspect the combined and valve-position errors, switch between the models, and download the results, held-out estimates or text report. Use Print / save PDF for a printable report.
+## Open and use
 
-Your file is processed inside your browser. There is no analysis server, telemetry, or upload of measurement values. The standalone HTML contains its own numerical engine and can be used without network access. Local-file restrictions in a particular managed browser may require a normal web server. Data: 60–1,000 ordered, paired samples; headers `Time, OP, MV`; strictly increasing time; finite numeric values; both training channels must vary. `OP` means controller demand and `MV` means independently measured valve stem position. The built-in example is purely simulated; imported data are not automatically established as fault-confirmed.
+1. Download [`index.html`](index.html) using GitHub's **Download raw file** button. Keep the `.html` extension and open the file in a current Chrome or Edge browser.
+2. Click **Try the example**. The app loads the generated example and compares all nine models.
+3. For your own measurements, click **Download Excel template**, fill the first sheet, save it as `.xlsx`, and choose that file in the app. Then click **Compare all 9 models**.
+4. Inspect the plots and separate errors for command and position. Download the results or use **Print / save PDF**.
 
-## Methods
-Four Gaussian Takagi–Sugeno models (FCM6, SC9, SC16, ANFIS9) and five conventional methods: linear interpolation, not-a-knot cubic spline, PCHIP, fifth-degree polynomial regression, and fixed seven-interior-knot cubic regression spline. The app uses one random or contiguous 70/30 split; the random split is a JavaScript LCG shuffle, not the Python PCG64 registry. Normalization uses the training ranges only. A chronological block split is retrospective; end blocks require extrapolation. Model-specific rank deficiency and non-finite values produce a HOLD. No model is assumed best.
+The Excel example is also available as [`valve_example.xlsx`](valve_example.xlsx), and the blank input form as [`valve_data_template.xlsx`](valve_data_template.xlsx). Both can be downloaded from inside the standalone HTML. The filled example contains 201 simulated observations, not measurements from a physical valve.
 
-The browser uses native floating-point algorithms, consequent ridge 1e-8, and 90 Nelder–Mead iterations for ANFIS. Its calculations were compared with the independent Python/SciPy implementation using exactly the same input and split (36 model/protocol comparisons). See `browser_reference_comparison.csv` and `test_browser_engine.py`. End-block extrapolation is especially condition-sensitive; agreement is numerical, not bitwise. The browser's single-split values must not be confused with a ten-repeat research protocol. No real-fault detection or industrial prediction validation is claimed.
+### بالعربية
 
-## Reproduce the synthetic numerical audit
-Python 3.13 and Node.js 22 were used.
+نزّل `index.html` وافتحه بالنقر المزدوج، ثم اضغط **العربية**. للتجربة اضغط **جرّب المثال**. لبياناتك، نزّل قالب Excel وعبّئ ورقة `Data`، ثم اختر الملف داخل التطبيق واضغط **قارن النماذج التسعة**. لا تحتاج إلى تثبيت برنامج تحليلي أو رفع قياساتك إلى خادم.
+
+## Input format
+
+| Header | Meaning | Requirement |
+|---|---|---|
+| `Time` | Elapsed time in seconds | Strictly increasing numbers |
+| `OP` | Controller command to the valve | Synchronized with the position channel |
+| `MV` | Independently measured valve stem position | Do not substitute process variable PV or a command tag merely named MV |
+
+Use 60–1,000 consecutive paired rows. Keep headers in row 1 of the first Excel sheet. Use numbers rather than formulas; the reader rejects formula cells to avoid stale cached results. Leave missing values identifiable and resolve them before analysis; the app does not silently replace them with zeros. CSV, tab-delimited text and pasting three columns from Excel are also supported. The example uses percentage points of valve span; imported position errors use the supplied position units. Files over 10 MB are rejected.
+
+## What the results establish
+
+The app reconstructs two recorded coordinates from known sample order. It compares interpolation, a missing middle segment, or extrapolation at a record's ends. It does not identify a causal command-to-position model, diagnose physical stiction, certify safety, or tune a controller. A good fit to one declared split is not evidence of industrial superiority.
+
+The nine methods are FCM6–TS, SC9–TS, SC16–TS, ANFIS9–TS, linear interpolation, not-a-knot cubic spline, PCHIP, fifth-degree polynomial regression, and a cubic regression spline with seven interior knots. All methods share the same training/test split and use training-channel ranges for normalization. The random browser split uses a deterministic LCG shuffle; it is different from the Python PCG64 split registry. The app displays a single split, not the paper's ten-repeat average.
+
+ANFIS uses a fixed 90-iteration Nelder–Mead budget. This is not a convergence guarantee. The separate Python diagnostic with budgets of 90, 250 and 1000 retained every run; all 30 nominal random fits stopped at the iteration limit, and the fuzzy ranking changed. See `diagnostics/anfis_budget_diagnostic_summary.csv`. No diagnostic budget was selected from held-out performance to replace the declared benchmark.
+
+The JavaScript and Python engines are compared on the same synthetic inputs and splits by `test_browser_engine.py`. All 36 R3 comparisons pass the same 1e-6 absolute combined-NRMSE tolerance, including the endpoints. The largest recorded difference is 2.995e-7. R3 harmonizes the browser Gaussian denominator with the Python reference (sum plus machine epsilon); the earlier browser release used a different extrapolation convention. This is implementation agreement within declared tolerances, not bitwise equivalence or experimental validation. See the numerical-method note in `CHANGELOG.md`.
+
+## Reproduce the public numerical work
+
+Python 3.12/3.13 and Node.js 22 were used. Install the declared Python dependencies, then run:
+
 ```sh
 python -m pip install -r requirements.txt
 python generate_example.py --output generated_example.csv
 python audit.py generated_example.csv results
-python -m unittest -v test_browser_engine
+python -m unittest -v test_browser_engine test_nominal_scaler_isolation
+python audit_anfis_budget.py generated_example.csv budget_results
 ```
-`generate_example.py` creates a new 801-row model-generated numerical record from the stated demand/state law. The browser demo is its own 201-point synthetic cycle; the data in `synthetic_example.csv` are newly generated, not industrial sensor observations.
 
-Additional source-admission/conditioning/external comparison and figure scripts (`supplementary.py`, `make_figures.py`) are included as independent analysis code. These require the exact separately acquired original submission and source archives, which are NOT distributed here. `supplementary.py INPUT_DIRECTORY RESULT_DIRECTORY` expects the original archive and external datasets under their source filenames and should be run after `audit.py` on an authorized copy of the original benchmark. `make_figures.py INPUT_CSV RESULT_DIRECTORY FIGURE_DIRECTORY` requires those audit outputs. The public synthetic-only audit and browser tests run independently. The original MATLAB source, original author archive, full industrial measurement datasets, review correspondence, manuscript, and third-party PDFs are not distributed.
+`generate_example.py` creates an 801-row simulation. Repeated cycles are not independent experiments. The HTML/Excel example is a single 201-point cycle.
 
-## Sources and redistribution
-- Choudhury et al. (2005), *Modelling valve stiction*, https://doi.org/10.1016/j.conengprac.2004.05.005.
+To rebuild the standalone HTML after editing its readable components:
+
+```sh
+python build_app.py
+```
+
+This embeds `engine.js` and the two supplied Excel workbooks in `app_shell.html`. Only the Python standard library is required for this build. `index.html` remains usable by itself.
+
+`supplementary.py` and `make_figures.py` contain additional conditioning, archived-fit and external-data workflows. They require the exact separately obtained original and external archives, which are not included here. `supplementary.py INPUT_DIRECTORY RESULT_DIRECTORY` follows `audit.py`; `make_figures.py INPUT_CSV RESULT_DIRECTORY FIGURE_DIRECTORY` uses those outputs. The public synthetic checks do not require private files.
+
+## Sources and rights
+
+The independently written software and generated examples in this repository are released under the [MIT license](LICENSE). This grant does not cover original coauthor archives, manuscripts, peer-review documents, third-party papers, or third-party measurements. Those materials are not bundled. A source's public availability is not, by itself, permission to redistribute its contents.
+
+- Choudhury et al. (2005), *Modelling valve stiction*: https://doi.org/10.1016/j.conengprac.2004.05.005.
 - Dambros et al. (2021), industrial control-loop datasets and SISO Viewer: https://doi.org/10.1016/j.compchemeng.2020.107198.
 - DAMADICS source: https://iair.mchtr.pw.edu.pl/Damadics.
-- Industrial control-loop repository: https://sacac.org.za/resources/.
+- SACAC process-loop repository: https://sacac.org.za/resources/.
 
-This public repository makes newly written analysis and demonstration files available for inspection and download. Third-party raw data must be obtained from their source and used under the relevant terms. Public repository visibility is not a grant of a third-party data or code license. Formal software licensing and release of original coauthor materials remain subject to the rights holders' authorization.
+The example generator is an independent implementation of the specified benchmark law. Its simulated outputs must not be described as acquired industrial data. A genuine physical-stiction evaluation requires provenance, synchronized command and measured position, independent fault evidence, and permission for the intended use.
 
-## Files
-- `index.html`: standalone application.
-- `engine.js`: browser numerical implementation.
-- `synthetic_example.csv`, `csv_template.csv`: generated example and blank header template.
-- `audit.py`, `generate_example.py`: independently runnable Python synthetic audit.
-- `supplementary.py`, `make_figures.py`: additional audit workflows requiring authorized input archives.
-- `test_browser_engine.py`, `browser_reference_comparison.csv`, `browser_qa.txt`: verification.
-
-Version: public demonstrator 1.0. Research use only.
+Version 1.1 / R3, 10 December 2026. See [CHANGELOG.md](CHANGELOG.md) for corrections and limits.

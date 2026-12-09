@@ -5,7 +5,7 @@ const names=['FCM6','SC9','SC16','ANFIS9','Linear','CubicSpline','PCHIP','Poly5'
 const labels={FCM6:'FCM–TS (6 rules)',SC9:'SC–TS (9 rules)',SC16:'SC–TS (16 rules)',ANFIS9:'ANFIS–TS (9 rules)',Linear:'Linear interpolation',CubicSpline:'Cubic spline',PCHIP:'PCHIP',Poly5:'Polynomial (degree 5)',CubicRegressionSpline:'Cubic regression spline'};
 const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,range=a=>Math.max(...a)-Math.min(...a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lin=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
 function parse(text){
-  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r\n|\n|\r/).filter(x=>x.trim());
   if(!lines.length)throw Error('No data found.');
   const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
   function fields(s){let a=[],v='',quoted=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===sep&&!quoted){a.push(v.trim());v=''}else v+=c}if(quoted)throw Error('Unclosed quoted field.');a.push(v.trim());return a}
@@ -55,7 +55,8 @@ function fit(A,Y,ridge=0){
 }
 function mult(A,B){return A.map(r=>[sum(r.map((v,i)=>v*B[i][0])),sum(r.map((v,i)=>v*B[i][1]))])}
 function design(X,c,s){
- return X.map(x=>{let log=c.map((v,i)=>-(((x-v)/s[i])**2));let max=Math.max(...log);let w=log.map(v=>Math.exp(v-max));let tot=sum(w);return w.flatMap(v=>[v*x/tot,v/tot])})
+ // Match audit.py's declared Gaussian normalization, including its EPS denominator.
+ return X.map(x=>{let w=c.map((v,i)=>Math.exp(-(((x-v)/s[i])**2)));let tot=sum(w)+Number.EPSILON;return w.flatMap(v=>[v*x/tot,v/tot])})
 }
 function centersFCM(X,n=6){let c=lin(X[0]+.05,X.at(-1)-.05,n);
  for(let iter=0;iter<300;iter++){let num=Array(n).fill(0),den=Array(n).fill(0);for(let x of X){let q=c.map(v=>1/(Math.abs(x-v)+1e-12)**2);let s=sum(q);for(let j=0;j<n;j++){let w=(q[j]/s)**2;num[j]+=w*x;den[j]+=w}}let nc=num.map((v,j)=>v/den[j]).sort((a,b)=>a-b);let d=Math.max(...nc.map((v,j)=>Math.abs(v-c[j])));c=nc;if(d<1e-10)break}return c

@@ -19,6 +19,8 @@ jobs:
       - run: |
           mkdir -p _site
           cp index.html _site/index.html
+          cp index.html _site/Valve_Lab.html
+          cp valve_example.xlsx valve_data_template.xlsx synthetic_example.csv csv_template.csv _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -1,0 +1,44 @@
+{
+  "design": "targeted synthetic scope audit; not blind validation",
+  "true_S": 3.0,
+  "true_J": 1.0,
+  "calibration": {
+    "S_low": 2.7851594599211253,
+    "S_high_exclusive": 3.1134414899596976,
+    "S_mid": 2.9493004749404115,
+    "D": 1.0,
+    "J_mid": 0.9493004749404115,
+    "rmse": 0.0
+  },
+  "demand_probe": [
+    30.0,
+    32.99,
+    40.0,
+    30.0
+  ],
+  "future_A": [
+    30.0,
+    32.99,
+    40.0,
+    30.0,
+    42.0,
+    41.0,
+    36.0,
+    30.0
+  ],
+  "future_B": [
+    30.0,
+    32.99,
+    40.0,
+    30.0,
+    50.0,
+    45.0,
+    32.0,
+    30.0
+  ],
+  "threshold_probe_max_error_span_points": 0.990000000000002,
+  "threshold_probe_rmse_span_points": 0.495000000000001,
+  "state_prefix_max_change": 0.0,
+  "phase_coordinate_changed": true,
+  "interpretation": "Causal state updates can still be nonidentifiable from a nominal sample. Phase k/(N-1) depends on total record length."
+}

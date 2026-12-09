@@ -41,7 +41,9 @@ pd.DataFrame(checks).to_csv(out/'original_manifest_verification.csv',index=False
 # Validate archived fixed-parameter reconstructions and numerical conditioning
 x0=np.linspace(0,1,201)
 raw=df[['u_controller_pct','x_valve_pct']].to_numpy()[:201]
-lo=raw.min(0);span=np.ptp(raw,axis=0);yy=(raw-lo)/span
+# Preserve nominal scaling independently of per-window external scaling below.
+nominal_lo=raw.min(0);nominal_span=np.ptp(raw,axis=0)
+lo=nominal_lo;span=nominal_span;yy=(raw-nominal_lo)/nominal_span
 saved=[]
 savedpred=[]
 prune=[]
@@ -220,8 +222,8 @@ for case,A,T,wave in [('nominal',20,50,'cosine'),('A10',10,50,'cosine'),('A30',3
   xp=audit.generate(u,S,J,.25)[0]
   state_results.append(dict(case=case,amplitude=A,period=T,profile=wave,model=which,S=S,J=J,x_rmse_span_points=np.sqrt(np.mean((x-xp)**2)),x_nrmse=np.sqrt(np.mean((x-xp)**2))/rs))
  for model in audit.MODELS[:4]:
-  p=audit.fit_predict(x0,(raw-lo)/span,q,model,250 if model=='ANFIS9' else 120)
-  xp=p[:,1]*span[1]+lo[1]
+  p=audit.fit_predict(x0,(raw-nominal_lo)/nominal_span,q,model,250 if model=='ANFIS9' else 120)
+  xp=p[:,1]*nominal_span[1]+nominal_lo[1]
   state_results.append(dict(case=case,amplitude=A,period=T,profile=wave,model='frozen_'+model,S=np.nan,J=np.nan,x_rmse_span_points=np.sqrt(np.mean((x-xp)**2)),x_nrmse=np.sqrt(np.mean((x-xp)**2))/rs))
 stres=pd.DataFrame(state_results);stres.to_csv(out/'causal_reference_test.csv',index=False)
 print(stres.pivot(index='case',columns='model',values='x_nrmse').round(6).to_string())
@@ -258,14 +260,15 @@ den.groupby('rules').mean(numeric_only=True).to_csv(out/'rule_density_means.csv'
 print(den.groupby('rules').mean(numeric_only=True).round(6).to_string())
 
 # Table 9 recomputation under one normalization and full descriptive fits, including all four models.
-q=(raw[:,0]-lo[0])/span[0]; yy=(raw-lo)/span
+q=(raw[:,0]-nominal_lo[0])/nominal_span[0]; yy=(raw-nominal_lo)/nominal_span
 static=[]
 truearea=audit.area(*raw.T)
 for m in ('Poly5_static','TS16_static'):
  if m=='Poly5_static':yp=np.polyval(np.polyfit(q,yy[:,1],5),q)
  else:
   cc=np.linspace(0,1,16);ss=np.full(16,.08);B=audit.fitcoef(q,yy[:,1:],cc,ss);yp=(audit.design(q,cc,ss)@B).ravel()
- xp=lo[1]+span[1]*yp
+ xp=nominal_lo[1]+nominal_span[1]*yp
  static.append(dict(model=m,x_nrmse=float(np.sqrt(np.mean((yp-yy[:,1])**2))),area_error_pct=100*abs(audit.area(raw[:,0],xp)-truearea)/truearea))
 print(static)
 pd.DataFrame(static).to_csv(out/'direct_static_comparison.csv',index=False)
+
