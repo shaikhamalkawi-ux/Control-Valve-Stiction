@@ -85,6 +85,13 @@ def scan():
                    "extension":p.suffix.lower()}
             if p.suffix.lower() in (".dat",".csv",".txt",".m",".mat",".slx"):
                 entry["metadata"]=text_summary(p)
+            if p.suffix.lower()==".mat":
+                try:
+                    from scipy.io import whosmat
+                    entry["mat_variables"]=[{"name":name,"shape":list(shape),"type":kind}
+                                            for name,shape,kind in whosmat(str(p))]
+                except Exception as exc:
+                    entry["mat_variables_error"]=type(exc).__name__+": "+str(exc)[:200]
             if p.suffix.lower()==".slx":
                 import zipfile
                 try:
