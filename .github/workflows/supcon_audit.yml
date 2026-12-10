@@ -1,0 +1,27 @@
+name: Supcon candidate metadata gate (no raw redistribution)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/supcon_audit.yml'
+      - 'scripts/supcon_metadata_audit.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact publicly linked candidate
+        run: |
+          curl -fL --retry 2 --connect-timeout 15 \
+            'https://raw.githubusercontent.com/2280254168/supcon-valve-fault-datasets/main/datasets/supcon_apl_valve_fault_dataset.zip' \
+            -o "$RUNNER_TEMP/supcon_candidate.zip"
+      - name: Inspect archive metadata and CSV schema, no third-party raw samples in outputs
+        run: python scripts/supcon_metadata_audit.py --zip "$RUNNER_TEMP/supcon_candidate.zip" --output "$RUNNER_TEMP/schema_review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-schema-only
+          path: ${{ runner.temp }}/schema_review/
+          retention-days: 14
