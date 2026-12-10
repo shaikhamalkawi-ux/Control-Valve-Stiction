@@ -1,0 +1,21 @@
+name: Source-gate candidate diagnostic (no raw output)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/supcon_diagnostic_screen.py'
+      - '.github/workflows/supcon_diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen exact source archive; aggregate only
+        run: python scripts/supcon_diagnostic_screen.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supcon-aggregate-only
+          path: screened/candidate_diagnostic_aggregate.json
+          retention-days: 14
