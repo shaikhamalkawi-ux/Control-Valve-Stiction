@@ -36,7 +36,7 @@ def download():
 
 def text_summary(path):
     b=path.read_bytes()
-    if b.count(b"\\x00")>len(b)*.01:
+    if b.count(b"\x00")>len(b)*.01:
         return {"kind":"binary","text_parse":"not_attempted"}
     try:
         s=b.decode("utf-8-sig")
@@ -44,16 +44,16 @@ def text_summary(path):
         try: s=b.decode("latin-1")
         except UnicodeError: return {"kind":"binary","text_parse":"failed"}
     lines=[l.strip() for l in s.splitlines() if l.strip()]
-    sig=(r"^[-+]?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?$")
+    sig=(r"^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$")
     count=collections.Counter()
     numeric_rows=0
     for line in lines:
-        toks=re.split(r"[\\s,;\\t]+",line)
+        toks=re.split(r"[\s,;\t]+",line)
         count[len(toks)]+=1
         if toks and all(re.match(sig,x) for x in toks):
             numeric_rows+=1
     lower=s.lower()
-    signals=[v for v in ("op","mv","stem","position","setpoint","time","flow","simulation","experimental","simulink") if re.search(r"\\b"+v+r"\\b",lower)]
+    signals=[v for v in ("op","mv","stem","position","setpoint","time","flow","simulation","experimental","simulink") if re.search(r"\b"+v+r"\b",lower)]
     return {"kind":"text","nonempty_lines":len(lines),"numeric_rows":numeric_rows,
             "column_width_frequencies":dict(count.most_common(8)),"keyword_presence":signals}
 
@@ -103,5 +103,5 @@ if __name__=="__main__":
         out={"status":"HOLD: retrieval or processing error","error":type(e).__name__+": "+str(e)[:500]}
     Path("source_gate_output").mkdir(exist_ok=True)
     Path("source_gate_output/zenodo_14790612_metadata.json").write_text(
-        json.dumps(out,indent=2,ensure_ascii=True)+"\\n",encoding="utf-8")
+        json.dumps(out,indent=2,ensure_ascii=True)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in out.items() if k!="inventory"},indent=2))
