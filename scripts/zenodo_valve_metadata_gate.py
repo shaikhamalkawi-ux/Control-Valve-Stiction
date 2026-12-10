@@ -104,4 +104,4 @@ if __name__=="__main__":
     Path("source_gate_output").mkdir(exist_ok=True)
     Path("source_gate_output/zenodo_14790612_metadata.json").write_text(
         json.dumps(out,indent=2,ensure_ascii=True)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in out.items() if k!="inventory"},indent=2))
+    print(json.dumps(out,indent=2))
