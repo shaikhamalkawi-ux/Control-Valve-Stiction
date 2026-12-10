@@ -1,0 +1,23 @@
+name: Zenodo valve candidate metadata gate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/zenodo_valve_metadata_gate.py
+      - .github/workflows/zenodo_valve_gate.yml
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install archive metadata reader
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends unar
+      - name: Inspect source archive and export only aggregate metadata
+        run: python scripts/zenodo_valve_metadata_gate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-valve-metadata-only
+          path: source_gate_output/zenodo_14790612_metadata.json
+          retention-days: 14
