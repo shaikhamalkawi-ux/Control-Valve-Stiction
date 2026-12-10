@@ -14,3 +14,14 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: node --check engine.js
       - run: python -m unittest -v test_browser_engine test_nominal_scaler_isolation test_english_only_ui
+      - name: Verify English-only standalone build
+        run: |
+          python build_app.py
+          git diff --exit-code -- index.html
+      - name: Archive public source code
+        run: git archive --format=zip --output=EnglishOnlyPublicSource.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnglishOnlyPublicSource
+          path: EnglishOnlyPublicSource.zip
+          retention-days: 30
