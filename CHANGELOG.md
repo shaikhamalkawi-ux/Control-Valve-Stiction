@@ -1,5 +1,11 @@
 # Changes
 
+## English-only application update — 10 December 2026
+
+- Removed the Arabic language switch and all Arabic interface strings. The page now opens in English regardless of browser locale.
+- Updated the app shell and standalone built index together; the nine-model engine and both embedded Excel workbooks are unchanged.
+- Updated the README to use English only. This is a presentation-only release, not a scientific revision.
+
 ## R3 / application 1.1 — 10 December 2026
 
 - Added English/Arabic controls and a one-click example comparison.

@@ -1,6 +1,6 @@
 # Valve Stiction Reconstruction Lab
 
-One HTML file for comparing nine methods on an ordered valve-command and stem-position record. The interface offers English and Arabic. A numerical example and two Excel downloads are embedded in the HTML, so they do not require a server or internet connection.
+One HTML file for comparing nine methods on an ordered valve-command and stem-position record. The interface is English-only. A numerical example and two Excel downloads are embedded in the HTML, so they do not require a server or internet connection.
 
 ## Open and use
 
@@ -13,9 +13,6 @@ Open the [published application](https://shaikhamalkawi-ux.github.io/Control-Val
 
 The Excel example is also available as [`valve_example.xlsx`](valve_example.xlsx), and the blank input form as [`valve_data_template.xlsx`](valve_data_template.xlsx). Both can be downloaded from inside the standalone HTML. The filled example contains 201 simulated observations, not measurements from a physical valve.
 
-### بالعربية
-
-نزّل `index.html` وافتحه بالنقر المزدوج، ثم اضغط **العربية**. للتجربة اضغط **جرّب المثال**. لبياناتك، نزّل قالب Excel وعبّئ ورقة `Data`، ثم اختر الملف داخل التطبيق واضغط **قارن النماذج التسعة**. لا تحتاج إلى تثبيت برنامج تحليلي أو رفع قياساتك إلى خادم.
 
 ## Input format
 
@@ -72,4 +69,4 @@ The independently written software and generated examples in this repository are
 
 The example generator is an independent implementation of the specified benchmark law. Its simulated outputs must not be described as acquired industrial data. A genuine physical-stiction evaluation requires provenance, synchronized command and measured position, independent fault evidence, and permission for the intended use.
 
-Version 1.1 / R3, 10 December 2026. See [CHANGELOG.md](CHANGELOG.md) for corrections and limits.
+Version 1.1 / R3, English-only interface update, 10 December 2026. See [CHANGELOG.md](CHANGELOG.md) for corrections and limits.
