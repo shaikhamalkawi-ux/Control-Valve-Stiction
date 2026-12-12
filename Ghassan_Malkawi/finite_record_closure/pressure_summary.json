@@ -1,0 +1,21 @@
+{
+  "input_sha256": "cce3a964f1aa1b198e8beb9354898cf2ad82e9fdb1c859eeb241f9d6c53269bf",
+  "rows": 40,
+  "directed_cases": 8,
+  "source_net_sum_reduction_mm": 2.557259949347345,
+  "ident_wn_net_sum_reduction_mm": 2.5307192222794375,
+  "ident_wn_share_percent": 98.96214199597968,
+  "all_source_history_mean_mm": 0.6367257779558814,
+  "all_source_pressure_mean_mm": 0.3170682842874632,
+  "all_source_reduction_percent": 50.20332217342191,
+  "other_six_history_mean_mm": 0.22023179982902882,
+  "other_six_pressure_mean_mm": 0.21580834531771087,
+  "other_six_relative_reduction_percent": 2.0085448671590456,
+  "source_improved": 7,
+  "target_improved": 4,
+  "target_mean_change_mm": 0.004470640749359517,
+  "linear_source_minima": 7,
+  "linear_target_minima": 2,
+  "linear_minimum_scope": "Five methods in matched information diagnostic; not the nine-model benchmark.",
+  "note": "Net sum of within-case RMSE reductions, not an allocation of squared error. Six-case calculation is a post-hoc sensitivity; all eight primary cases retained; correlated records of two devices."
+}
