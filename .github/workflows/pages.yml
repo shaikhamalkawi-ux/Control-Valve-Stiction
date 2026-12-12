@@ -20,6 +20,8 @@ jobs:
           mkdir -p _site
           cp index.html _site/index.html
           cp index.html _site/Valve_Lab.html
+          mkdir -p _site/Ghassan_Malkawi
+          cp Ghassan_Malkawi/index.html _site/Ghassan_Malkawi/index.html
           cp valve_example.xlsx valve_data_template.xlsx synthetic_example.csv csv_template.csv _site/
       - uses: actions/upload-pages-artifact@v3
         with:
