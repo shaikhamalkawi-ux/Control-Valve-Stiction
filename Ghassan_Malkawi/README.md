@@ -1,5 +1,8 @@
 # Control-valve stiction reconstruction — reproducibility extensions
 
+**[Finite-record reconstruction and transfer diagnostics — reproducibility update](finite_record_closure/README.md)**
+
+
 Research software entry point: **Ghassan_Malkawi**. This is a repository access label, not a change to manuscript authorship or an assertion of sole authorship. The original [nine-method application](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/) remains unchanged. The updated **[Ghassan_Malkawi standalone research lab](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/Ghassan_Malkawi/)** opens directly into the application.
 
 This package extends the existing nine-method offline reconstruction demonstrator with separately executable finite-record diagnostics. It is research software, not an accepted manuscript or a control/deployment certification. The comparisons are retrospective and depend on known record order. The public code and generated/derived aggregate diagnostics do not contain original third-party sensor traces, individual measured observations, private manuscripts, peer reviews, or correspondence. Generated outputs from measured data may include individual observations: **keep them local and do not commit them**.
