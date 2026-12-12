@@ -1,0 +1,12 @@
+{
+  "n_checks": 132,
+  "weight_sum_min": 0.9964766804602252,
+  "case": "nominal_block60_0",
+  "model": "SC16",
+  "nominal_SC16_block_mean_guarded": 0.602976890535668,
+  "nominal_SC16_block_mean_exact_normalization_fixed_coefficients": 0.6030876078182705,
+  "max_normalized_output_shift": 0.012096595834024,
+  "V1_min_sum": 0.9999999999993202,
+  "scope": "same coefficients, evaluation-only alternative, not a separately trained model; nominal 17 splits and V1 16 folds, four fuzzy methods; 132 fit-condition checks; no main result changed",
+  "n_weight_deficit_gt_1e_minus_6": 4
+}

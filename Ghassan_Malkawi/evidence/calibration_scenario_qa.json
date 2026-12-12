@@ -1,0 +1,28 @@
+{
+  "replayed_baseline_dense_scores": 72,
+  "maximum_abs_reproduction_error_mm": 5.329070518200751e-15,
+  "scenario_scores": 288,
+  "scenario_groups": 32,
+  "winner_counts": {
+    "Both_source_range_hypotheses_NOT_CALIBRATED": {
+      "conventional": 7,
+      "fuzzy": 1
+    },
+    "Graphite_28p58_over_29_ONLY": {
+      "conventional": 8,
+      "fuzzy": 0
+    },
+    "PTFE_24p25_over_29_ONLY_NOT_CALIBRATED": {
+      "conventional": 7,
+      "fuzzy": 1
+    },
+    "V1_source_as_published": {
+      "conventional": 8,
+      "fuzzy": 0
+    }
+  },
+  "original_source_verified_SHA256": "5c86f86d73cda63b2adee65d9ed4a7a38a217bd3e7b372ae0c6a805718be3c47",
+  "meaning": "Hypothetical sensor-scale tests only; PTFE calibration and independent stick/release labels are NOT verified.",
+  "target_stem_in_training": false,
+  "n_independent_physical_valves": 2
+}

@@ -1,0 +1,10 @@
+inputs/
+outputs/
+__pycache__/
+*.pyc
+*.mat
+*.rar
+*.zip
+*.xlsx
+*.docx
+*.pdf

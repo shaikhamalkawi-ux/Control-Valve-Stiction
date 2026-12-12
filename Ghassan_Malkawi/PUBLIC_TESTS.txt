@@ -1,0 +1,15 @@
+Local public-check execution (synthetic and archived aggregate evidence only).
+test_archived_transfer_and_bounds (test_public.TestPublicReproduction.test_archived_transfer_and_bounds) ... ok
+test_calibration_scenario_counts (test_public.TestPublicReproduction.test_calibration_scenario_counts) ... ok
+test_finite_grid_SJ_and_equal_phase (test_public.TestPublicReproduction.test_finite_grid_SJ_and_equal_phase) ... ok
+test_midpoint_identity_and_tight_floor (test_public.TestPublicReproduction.test_midpoint_identity_and_tight_floor) ... ok
+test_nine_models_same_synthetic_anchors (test_public.TestPublicReproduction.test_nine_models_same_synthetic_anchors) ... ok
+test_pressure_recurrence (test_public.TestPublicReproduction.test_pressure_recurrence) ... ok
+test_synthetic_input_hash_and_generator (test_public.TestPublicReproduction.test_synthetic_input_hash_and_generator) ... ok
+test_v4_aggregates (test_public.TestPublicReproduction.test_v4_aggregates) ... ok
+test_weight_guard_archived_consistency (test_public.TestPublicReproduction.test_weight_guard_archived_consistency) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.293s
+
+OK

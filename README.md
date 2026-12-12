@@ -1,5 +1,9 @@
 # Valve Stiction Reconstruction Lab
 
+## Latest research software and reproducibility extensions
+
+[**Ghassan_Malkawi — source code, tests and aggregate evidence**](Ghassan_Malkawi/README.md). The extensions add measured-record transfer, finite-record information limits, calibration-scenario sensitivity and numerical-normalization diagnostics; third-party raw measurements and private review documents are not redistributed. The original app remains unchanged. See the extension README for source requirements and limitations.
+
 One HTML file for comparing nine methods on an ordered valve-command and stem-position record. The interface is English-only. A numerical example and two Excel downloads are embedded in the HTML, so they do not require a server or internet connection.
 
 ## Open and use
