@@ -1,5 +1,9 @@
 # Valve Stiction Reconstruction Lab
 
+## Direct-launch English research lab v2.0
+
+[Open Ghassan_Malkawi Lab](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/Ghassan_Malkawi/) — or [download the standalone HTML source](Ghassan_Malkawi/index.html). The updated application adds paired-record transfer, finite-record bounds, a generated-law S/J example, a pressure recurrence calculator and offline archived evidence. Filled Excel examples and a blank template are embedded. The original root application remains unchanged.
+
 ## Latest research software and reproducibility extensions
 
 [**Ghassan_Malkawi — source code, tests and aggregate evidence**](Ghassan_Malkawi/README.md). The extensions add measured-record transfer, finite-record information limits, calibration-scenario sensitivity and numerical-normalization diagnostics; third-party raw measurements and private review documents are not redistributed. The original app remains unchanged. See the extension README for source requirements and limitations.

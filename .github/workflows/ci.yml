@@ -22,6 +22,10 @@ jobs:
         run: |
           python build_app.py
           git diff --exit-code -- index.html
+      - name: Verify direct-launch research lab build
+        run: python Ghassan_Malkawi/build_web_app.py --check
+      - name: Test browser research diagnostic kernels
+        run: node --test Ghassan_Malkawi/web/test_research_tools.js
       - name: Archive public source code
         run: git archive --format=zip --output=EnglishOnlyPublicSource.zip HEAD
       - uses: actions/upload-artifact@v4

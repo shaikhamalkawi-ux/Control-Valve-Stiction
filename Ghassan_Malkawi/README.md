@@ -1,8 +1,28 @@
 # Control-valve stiction reconstruction — reproducibility extensions
 
-Research software entry point: **Ghassan_Malkawi**. This is a repository access label, not a change to manuscript authorship or an assertion of sole authorship. The existing [Valve Stiction Reconstruction Lab](../README.md) and [standalone application](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/) remain unchanged.
+Research software entry point: **Ghassan_Malkawi**. This is a repository access label, not a change to manuscript authorship or an assertion of sole authorship. The original [nine-method application](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/) remains unchanged. The updated **[Ghassan_Malkawi standalone research lab](https://shaikhamalkawi-ux.github.io/Control-Valve-Stiction/Ghassan_Malkawi/)** opens directly into the application.
 
 This package extends the existing nine-method offline reconstruction demonstrator with separately executable finite-record diagnostics. It is research software, not an accepted manuscript or a control/deployment certification. The comparisons are retrospective and depend on known record order. The public code and generated/derived aggregate diagnostics do not contain original third-party sensor traces, individual measured observations, private manuscripts, peer reviews, or correspondence. Generated outputs from measured data may include individual observations: **keep them local and do not commit them**.
+
+## Standalone research lab v2.0 — direct launch
+
+Download [`index.html`](index.html) as a raw file and open it in a current Chrome or Edge browser. No additional installation or internet connection is required for local analysis. The HTML contains the engine, synthetic workbooks and archived aggregate tables. Data chosen in the browser is processed locally; do not commit user-supplied readings.
+
+- **Compare nine models:** one-click synthetic example or import a numeric XLSX/CSV file; compare held-out points, gaps and endpoint extrapolation; export separate position and command errors.
+- **Compare two records:** import two files with the same `Time`, `OP`, `MV` header, matching Time/OP and common units; select a source anchor budget; fit all nine models separately in both directions. The program evaluates the same frozen source model over the source and target grids, calculates the equal-weight common-output floor d/2 and retrospective directed triangle bounds, and displays the peak local two-record minimax error. It rejects mismatched inputs instead of resampling. This browser protocol uses its declared anchor budget and the existing JavaScript fit routines; it is not an exact rerun of the Python measured-record benchmark.
+- **Explore mathematical limits:** a source-law S/J replay with fixed D=1 and a new command probe; an illustrative pressure recurrence calculator. Neither estimates physical stiction or sensor calibration.
+- **View research evidence:** searchable, offline copies of nine archived CSV tables (V1 transfer, shared-output floors, directed triangle checks, V4 phase information, calibration scenarios, fixed-coefficient guard and simulated operating scenarios). Exported CSV bytes are preserved. Source-dependent 8-sigma and pressure-fit analyses remain in the Python scripts and require the separately obtained source archives.
+
+The app includes a filled 201-row Excel example, a blank Excel template, and a second filled synthetic workbook (same Time/OP, S=5/J=1) for the paired example. Use the first worksheet with numeric values only. All workbooks are embedded and downloadable even offline. Source A uses S=3/J=1. The examples are simulated, not measured valves.
+
+Rebuild and check from the repository root:
+
+```sh
+python Ghassan_Malkawi/build_web_app.py --check
+node --test Ghassan_Malkawi/web/test_research_tools.js
+```
+
+The builder reuses the original engine byte-for-byte except for exposing its two existing fitting functions in the new HTML; no fitting equations or optimizer budgets are changed. The old root app remains intact. Optional browser test: `python Ghassan_Malkawi/web/test_browser.py` with Playwright and system Chromium installed. The local QA ran 25 checks on the exact standalone HTML content in an offline Chromium context (direct `file://` navigation was blocked by the managed environment). This verified workers, XLSX downloads and round-trip imports, export bytes, the pair alignment gate, mathematical demonstrations and mobile width. It does not certify a particular user's browser policy or reproduce new physical experiments. See `web/BROWSER_QA.json`.
 
 ## Reproducibility map
 

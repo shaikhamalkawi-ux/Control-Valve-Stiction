@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "tested": [
+    "Standalone HTML runs offline with English interface",
+    "One-click demo returns nine models",
+    "Download valve_example.xlsx exact bytes",
+    "Download valve_data_template.xlsx exact bytes",
+    "Downloaded filled Excel example imports and runs",
+    "Nine comparison scores export",
+    "Empty template rejected with usable error",
+    "Paired example fits all nine models in both directions",
+    "Shared-output bound equals half record RMSE",
+    "All 18 directed RMSE inequalities satisfied",
+    "Second filled Excel download exact bytes",
+    "Downloaded Excel pair round trips and runs",
+    "Paired Excel example matches built-in result",
+    "Paired export contains 18 rows",
+    "Mismatched command is held, not silently aligned",
+    "S/J midpoint reproduces nominal sequence",
+    "Outside S/J interval changes nominal trajectory",
+    "Pressure example recurrence evaluates correctly",
+    "Embedded archive table has 160 rows",
+    "Directed bound archive has 144 rows",
+    "Archive search filters rows",
+    "Archived download is byte-identical",
+    "No uncaught JavaScript errors",
+    "No network requests while operating offline",
+    "Mobile page has no document horizontal overflow"
+  ],
+  "browser": "Chromium headless, exact HTML content loaded offline (file URL blocked by environment policy)",
+  "network_requests": []
+}
